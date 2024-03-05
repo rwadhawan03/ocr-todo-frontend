@@ -1,6 +1,7 @@
 .app {
     margin: auto;
     margin-top: 3%; 
+    margin-bottom: 5%;
     justify-content: center;
     align-items: center;
     width: 100%;
@@ -29,6 +30,8 @@
   ul.todo {
     list-style: none;
     padding: 0;
+    max-height: calc(100vh - 200px); /* Adjust the 200px based on other elements' total height */
+    overflow-y: auto; /* Enables vertical scrolling */
   }
   
   li.todoitems {
@@ -163,6 +166,4 @@
     display: flex;
     flex-shrink: 0; /* Prevents the action buttons from shrinking */
   }
-  
-  
   
