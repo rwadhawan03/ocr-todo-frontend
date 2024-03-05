@@ -20,61 +20,68 @@ function App() {
 
   const getFromDatabase = async () => {
     const querySnapshot = await getDocs(collection(db, "todoStorage"));
-    querySnapshot.forEach((doc) => {
-      // console.log("here")
-      // console.log(`${doc.id} => ${doc.data()}`);
-      // console.log(`${doc.data().tasks}`)
-      // var number = 0;
-      for (const [key, value] of Object.entries(doc.data())) {
-        // const regex = /(\d+)$/;
-        // const match = key.toString().match(regex);
-        // if (match) {
-        //   var temp = parseInt(match[0], 10); // Convert matched string to number
-        //   if(number < temp) {
-        //     number = temp;
-        //   }
-        // }
-        // console.log(`${key}: ${value}`);
-        const updatedTasks = [...tasks, { name: value.toString(), completed: false }];
-        setTasks(updatedTasks);
-        setNewTask('');
-        setInput('')
-        break;
-      }
-      // setExtractedNumber(number);
+    const allTasks = querySnapshot.docs.map(doc => {
+      const docData = doc.data();
+      return {
+        id: doc.id, // It's useful to have the document ID for key prop or other operations
+        name: docData.name, // Assuming 'task' key exists. Change 'task' to 'name' if your field is named 'name'
+        completed: docData.completed
+      };
     });
-  }
+  
+    setTasks(allTasks); // Update the tasks state with all tasks at once
+    // It might not be appropriate to reset these here, depends on your application logic
+    setNewTask('');
+    setInput('');
+  };
 
   const addTask = async () => {
     if (newTask.trim() !== '') {
-      const updatedTasks = [...tasks, { name: newTask, completed: false }];
+      var uid = "id" + Math.random().toString(16).slice(2)
+      const updatedTasks = [...tasks, { id: uid, name: newTask, completed: false }];
       setTasks(updatedTasks);
-      await setDoc(doc(db, "todoStorage"), {
-        taskupdate: updatedTasks.name,
+      await setDoc(doc(db, "todoStorage", uid.toString()), {
+        name: newTask,
+        completed: false
       });
       setNewTask('');
       setInput('')
     }
   };
 
-  const toggleAllTasks = () => {
+  const toggleAllTasks = async () => {
     // Check if all tasks are completed
     const areAllCompleted = tasks.length > 0 && tasks.every(task => task.completed);
-    // Toggle all tasks to the opposite completion state
-    const updatedTasks = tasks.map(task => ({ ...task, completed: !areAllCompleted }));
-    setTasks(updatedTasks);
+  
+    // Toggle all tasks to the opposite completion state and update them in Firestore
+    const tasksPromises = tasks.map(async (task) => {
+      const taskRef = doc(db, "todoStorage", task.id); // Correct reference to the document
+      await setDoc(taskRef, { ...task, completed: !areAllCompleted }, { merge: true }); // Merge to avoid overwriting other fields
+    });
+  
+    // Wait for all Firestore updates to complete
+    await Promise.all(tasksPromises);
+  
+    // Update local state to reflect the changes
+    setTasks(tasks.map(task => ({ ...task, completed: !areAllCompleted })));
   };
+  
 
   const startEditing = (index) => {
     setEditIndex(index);
     setEditValue(tasks[index].name);
   };
 
-  const saveEdit = (index) => {
+  const saveEdit = async (index) => {
     const updatedTasks = tasks.map((task, i) =>
       i === index ? { ...task, name: editValue } : task
     );
     setTasks(updatedTasks);
+    await setDoc(doc(db, "todoStorage", tasks[index].id), {
+      id: tasks[index].id,
+      name: editValue,
+      completed: tasks[index].completed
+    });
     setEditIndex(-1);
     setEditValue('');
   };
@@ -82,14 +89,19 @@ function App() {
   const deleteTask = (index) => {
     const updatedTasks = tasks.filter((_, i) => i !== index);
     setTasks(updatedTasks);
-    // deleteDoc(doc(db, "todoStorage", index));
+    deleteDoc(doc(db, "todoStorage", tasks[index].id));
   };
 
-  const completeTask = (index) => {
+  const completeTask = async (index) => {
     const updatedTasks = tasks.map((task, i) =>
       i === index ? { ...task, completed: !task.completed } : task
     );
     setTasks(updatedTasks);
+    await setDoc(doc(db, "todoStorage", tasks[index].id), {
+      id: tasks[index].id,
+      name: tasks[index].name,
+      completed: !tasks[index].completed
+    });
   };
 
   return (
