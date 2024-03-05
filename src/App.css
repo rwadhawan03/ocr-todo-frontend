@@ -1,3 +1,7 @@
+body {
+  background: linear-gradient(to right, #c1a6ed, #bdd4e4); /* Gradient from purple to sky blue */
+}
+
 .App {
   text-align: center;
 }
@@ -22,6 +26,10 @@
   justify-content: center;
   font-size: calc(10px + 2vmin);
   color: white;
+}
+
+.scroller:hover {
+  cursor: pointer;
 }
 
 .App-link {

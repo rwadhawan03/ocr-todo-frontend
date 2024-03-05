@@ -1,0 +1,168 @@
+.app {
+    margin: auto;
+    margin-top: 3%; 
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+    padding: 30px;
+    background: linear-gradient(to right, #7c3aed, #76c8ff); /* Gradient from purple to sky blue */
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    color: #1f2937; /* Dark blue text */
+    font-family: 'Arial', sans-serif;
+  }
+
+.inputTask {
+    width: 80%;
+    margin-bottom: 3%;
+    margin-top: 3%;
+    font-size: medium;
+}
+
+.taskTitle {
+    text-align: center;
+    color: white;
+    padding: 3%;
+}
+
+  ul.todo {
+    list-style: none;
+    padding: 0;
+  }
+  
+  li.todoitems {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    padding: 10px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.05);
+  }
+  
+  .completed {
+    text-decoration: line-through;
+    color: #9ca3af; /* Grey color for completed tasks */
+  }
+  
+  button {
+    margin-left: 10px;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  
+  button:hover {
+    opacity: 0.9;
+  }
+  
+  /* Assuming primary button colors are purple */
+  button.add {
+    background-color: #7c3aed; /* Purple background for add button */
+    color: #ffffff; /* White text */
+  }
+  
+  button.edit, button.save {
+    background-color: #e0e7ff; /* Lighter purple background for edit/save button */
+    color: #3730a3; /* Darker purple text */
+    margin-left: 10px;
+  }
+  
+  button.delete {
+    background-color: #fecaca; /* Light red background for delete button */
+    color: #b91c1c; /* Dark red text */
+    margin-left: 10px;
+  }
+  
+  input[type="text"], input[type="checkbox"] {
+    margin-right: 10px;
+    line-height: 2;
+  }
+  
+  input[type="text"] {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0 10px;
+  }
+  
+  /* Custom styles for checkbox to make it look better */
+  input[type="checkbox"] {
+    accent-color: #7c3aed; /* Purple accent color for checkbox */
+  }
+
+  .no-tasks {
+    text-align: center;
+    padding: 20px;
+    font-size: 1.2em;
+    color: #f0f0f0; /* Or any other color you prefer */
+  }
+
+  .task-header {
+    display: flex;
+    padding: 10px 0;
+    font-weight: bold;
+    color: #fff; /* Assuming white text for titles */
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  
+  .header-checkbox, .header-title, .header-actions {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center; /* Center the text and checkbox horizontally */
+    align-items: center; /* Center the text and checkbox vertically */
+  }
+  
+  .header-checkbox {
+    /* Adjust this to line up with the task checkboxes */
+    justify-content: flex-start;
+    padding-left: 10px; /* Align with the checkboxes below */
+  }
+  
+  .header-actions {
+    /* If you have multiple action buttons, this may need to be adjusted */
+    justify-content: flex-end;
+    padding-right: 10px; /* Align with the action buttons below */
+  }
+
+  .inputEditTask {
+    margin-left: 30px;
+  }
+
+  .task-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start; /* Align to the start if items wrap */
+    padding: 10px;
+    border-radius: 4px;
+    background-color:rgba(0, 0, 0, -0.5);
+    color: white;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  .task-info {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    margin-right: 10px; /* Add some space between text and buttons */
+  }
+  
+  .task-text {
+    margin-left: 30px;
+    margin-top: 5px;
+    overflow-wrap: break-word; /* This will break long words to prevent overflow */
+    word-wrap: break-word; /* For older browsers */
+    max-width: 70%; /* Adjust the max-width as needed */
+  }
+  
+  .task-actions {
+    display: flex;
+    flex-shrink: 0; /* Prevents the action buttons from shrinking */
+  }
+  
+  
+  
