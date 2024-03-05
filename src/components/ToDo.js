@@ -1,18 +1,26 @@
-import React, { useState, useEffect } from 'react';
-import './todo/ToDo.css';
-import taskIcon from '../img/194-256.webp';
+import React, { useState, useEffect } from "react";
+import "./todo/ToDo.css";
+import taskIcon from "../img/194-256.webp";
 import { db } from "../firebase";
-import { collection, query, orderBy, getDocs, onSnapshot, addDoc, setDoc, deleteDoc, doc } from 'firebase/firestore';
-
-const q = query(collection(db, 'todoStorage'), orderBy('timestamp', 'desc'));
+import {
+  collection,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  doc,
+} from "firebase/firestore";
 
 function App() {
   const [tasks, setTasks] = useState([]);
   const [editIndex, setEditIndex] = useState(-1);
-  const [editValue, setEditValue] = useState('');
-  const [newTask, setNewTask] = useState('');
-  const [input, setInput] = useState('');
-  const [extractedNumber, setExtractedNumber] = useState(null);
+  const [editValue, setEditValue] = useState("");
+  const [newTask, setNewTask] = useState("");
+  const [input, setInput] = useState("");
+  const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const [approvalTasks, setApprovalTasks] = useState([]);
+  const [approvalEditIndex, setApprovalEditIndex] = useState(-1);
+  const [approvalEditValue, setApprovalEditValue] = useState("");
+
 
   useEffect(() => {
     getFromDatabase();
@@ -23,53 +31,76 @@ function App() {
     const allTasks = querySnapshot.docs.map(doc => {
       const docData = doc.data();
       return {
-        id: doc.id, // It's useful to have the document ID for key prop or other operations
-        name: docData.name, // Assuming 'task' key exists. Change 'task' to 'name' if your field is named 'name'
-        completed: docData.completed
+        id: docData.id,
+        name: docData.name, // Assuming 'task' key exists. Adjust if necessary.
+        completed: docData.completed,
       };
     });
   
-    setTasks(allTasks); // Update the tasks state with all tasks at once
-    // It might not be appropriate to reset these here, depends on your application logic
-    setNewTask('');
-    setInput('');
+    // Filter tasks for approval (IDs start with "python")
+    console.log(allTasks)
+    const filteredApprovalTasks = allTasks.filter(task => task.id.startsWith("python"));
+    // Remove approval tasks from the main tasks list
+    const filteredTasks = allTasks.filter(task => !task.id.startsWith("python"));
+  
+    // Update state variables accordingly
+    // console.log(filteredTasks)
+    setApprovalTasks(filteredApprovalTasks);
+    setTasks(filteredTasks); // Now only contains tasks not starting with "python"
+  
+    // Reset input fields if necessary
+    setNewTask("");
+    setInput("");
   };
 
   const addTask = async () => {
-    if (newTask.trim() !== '') {
-      var uid = "id" + Math.random().toString(16).slice(2)
-      const updatedTasks = [...tasks, { id: uid, name: newTask, completed: false }];
+    if (newTask.trim() !== "") {
+      var uid = "id" + Math.random().toString(16).slice(2);
+      const updatedTasks = [
+        ...tasks,
+        { id: uid, name: newTask, completed: false },
+      ];
       setTasks(updatedTasks);
       await setDoc(doc(db, "todoStorage", uid.toString()), {
+        id: uid,
         name: newTask,
-        completed: false
+        completed: false,
       });
-      setNewTask('');
-      setInput('')
+      setNewTask("");
+      setInput("");
     }
   };
 
   const toggleAllTasks = async () => {
     // Check if all tasks are completed
-    const areAllCompleted = tasks.length > 0 && tasks.every(task => task.completed);
-  
+    const areAllCompleted =
+      tasks.length > 0 && tasks.every((task) => task.completed);
+
     // Toggle all tasks to the opposite completion state and update them in Firestore
     const tasksPromises = tasks.map(async (task) => {
       const taskRef = doc(db, "todoStorage", task.id); // Correct reference to the document
-      await setDoc(taskRef, { ...task, completed: !areAllCompleted }, { merge: true }); // Merge to avoid overwriting other fields
+      await setDoc(
+        taskRef,
+        { ...task, completed: !areAllCompleted },
+        { merge: true }
+      ); // Merge to avoid overwriting other fields
     });
-  
+
     // Wait for all Firestore updates to complete
     await Promise.all(tasksPromises);
-  
+
     // Update local state to reflect the changes
-    setTasks(tasks.map(task => ({ ...task, completed: !areAllCompleted })));
+    setTasks(tasks.map((task) => ({ ...task, completed: !areAllCompleted })));
   };
-  
 
   const startEditing = (index) => {
     setEditIndex(index);
     setEditValue(tasks[index].name);
+  };
+
+  const startApprovalEditing = (index) => {
+    setApprovalEditIndex(index); // Set the index of the task being edited
+    setApprovalEditValue(approvalTasks[index].name); // Set the initial value for editing
   };
 
   const saveEdit = async (index) => {
@@ -80,16 +111,70 @@ function App() {
     await setDoc(doc(db, "todoStorage", tasks[index].id), {
       id: tasks[index].id,
       name: editValue,
-      completed: tasks[index].completed
+      completed: tasks[index].completed,
     });
     setEditIndex(-1);
-    setEditValue('');
+    setEditValue("");
+  };
+
+  const saveApprovalEdit = async (index) => {
+    // Assuming you want to update the task's name with approvalEditValue and then move it to the regular tasks
+    const taskToUpdate = { ...approvalTasks[index], name: approvalEditValue };
+  
+    // Update the task in Firestore
+    await deleteDoc(doc(db, "todoStorage", taskToUpdate.id));
+    const modifiedId = taskToUpdate.id.replace("python", "");
+    taskToUpdate.id = modifiedId;
+    await setDoc(doc(db, "todoStorage", modifiedId), taskToUpdate);
+  
+    // Remove the task from the local approvalTasks state
+    const filteredApprovalTasks = approvalTasks.filter((_, i) => i !== index);
+    setApprovalTasks(filteredApprovalTasks);
+  
+    // Add the updated task to the regular tasks state
+    setTasks(prevTasks => [...prevTasks, taskToUpdate]);
+  
+    // Reset editing indices and values
+    setApprovalEditIndex(-1);
+    setApprovalEditValue("");
+  };
+
+  const saveRightAway = async (index) => {
+    // Assuming you want to update the task's name with approvalEditValue and then move it to the regular tasks
+    console.log(approvalTasks[index].name)
+    const taskToUpdate = { ...approvalTasks[index], name: approvalTasks[index].name };
+  
+    // Update the task in Firestore
+    await deleteDoc(doc(db, "todoStorage", taskToUpdate.id));
+    const modifiedId = taskToUpdate.id.replace("python", "");
+    taskToUpdate.id = modifiedId;
+    await setDoc(doc(db, "todoStorage", modifiedId), taskToUpdate);
+  
+    // Remove the task from the local approvalTasks state
+    const filteredApprovalTasks = approvalTasks.filter((_, i) => i !== index);
+    setApprovalTasks(filteredApprovalTasks);
+  
+    // Add the updated task to the regular tasks state
+    setTasks(prevTasks => [...prevTasks, taskToUpdate]);
+  
+    // Reset editing indices and values
+    setApprovalEditIndex(-1);
+    setApprovalEditValue("");
   };
 
   const deleteTask = (index) => {
     const updatedTasks = tasks.filter((_, i) => i !== index);
     setTasks(updatedTasks);
     deleteDoc(doc(db, "todoStorage", tasks[index].id));
+  };
+
+  const deleteApprovalTask = async (index) => {
+    const taskToDelete = approvalTasks[index];
+    console.log(taskToDelete.id)
+    await deleteDoc(doc(db, "todoStorage", taskToDelete.id)); // Delete the task from Firestore
+  
+    const updatedApprovalTasks = approvalTasks.filter((_, i) => i !== index);
+    setApprovalTasks(updatedApprovalTasks); // Update the local state
   };
 
   const completeTask = async (index) => {
@@ -100,32 +185,44 @@ function App() {
     await setDoc(doc(db, "todoStorage", tasks[index].id), {
       id: tasks[index].id,
       name: tasks[index].name,
-      completed: !tasks[index].completed
+      completed: !tasks[index].completed,
     });
   };
 
   return (
     <div>
       <div className="app">
-        <div className='taskTitle'>
-          <img src={taskIcon} style={{ width: '75px', height: '75px', marginBottom: '15px' }} alt='taskIcon'/>
+        <div className="taskTitle">
+          <img
+            src={taskIcon}
+            style={{ width: "75px", height: "75px", marginBottom: "15px" }}
+            alt="taskIcon"
+          />
           <h1>Task List</h1>
         </div>
         <div>
           <input
             type="text"
-            className='inputTask'
+            className="inputTask"
             value={newTask}
             onChange={(e) => setNewTask(e.target.value)}
             placeholder="Add a new task"
           />
           <button onClick={addTask}>Add Task</button>
+          <button 
+            onClick={() => setShowApprovalModal(true)} 
+            className={`approval-button ${approvalTasks.length > 0 ? 'blinking-button' : ''}`}
+          >
+            Approvals
+          </button>
           <div className="task-header">
             <div className="header-checkbox">
               <input
                 type="checkbox"
                 onChange={toggleAllTasks}
-                checked={tasks.length > 0 && tasks.every(task => task.completed)}
+                checked={
+                  tasks.length > 0 && tasks.every((task) => task.completed)
+                }
               />
             </div>
             <div className="header-title">Task</div>
@@ -135,7 +232,7 @@ function App() {
           {tasks.length === 0 ? (
             <div className="no-tasks">No Task for the Day</div>
           ) : (
-            <ul className='todo'>
+            <ul className="todo">
               {tasks.map((task, index) => (
                 <li key={index} className="task-item">
                   <div className="task-info">
@@ -148,22 +245,38 @@ function App() {
                       <input
                         type="text"
                         value={editValue}
-                        className='inputEditTask'
+                        className="inputEditTask"
                         onChange={(e) => setEditValue(e.target.value)}
                       />
                     ) : (
-                      <span className={task.completed ? 'completed task-text' : 'task-text'}>
+                      <span
+                        className={
+                          task.completed ? "completed task-text" : "task-text"
+                        }
+                      >
                         {task.name}
                       </span>
                     )}
                   </div>
                   <div className="task-actions">
                     {editIndex === index ? (
-                      <button className="save" onClick={() => saveEdit(index)}>Save</button>
+                      <button className="save" onClick={() => saveEdit(index)}>
+                        Save
+                      </button>
                     ) : (
-                      <button className="edit" onClick={() => startEditing(index)}>Edit</button>
+                      <button
+                        className="edit"
+                        onClick={() => startEditing(index)}
+                      >
+                        Edit
+                      </button>
                     )}
-                    <button className="delete" onClick={() => deleteTask(index)}>Delete</button>
+                    <button
+                      className="delete"
+                      onClick={() => deleteTask(index)}
+                    >
+                      Delete
+                    </button>
                   </div>
                 </li>
               ))}
@@ -171,6 +284,64 @@ function App() {
           )}
         </div>
       </div>
+      {showApprovalModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2 style={{ textAlign: 'center' }}>Pending Approvals</h2>
+            <div className="task-header approval-task-header">
+              <div className="approval-header-title">Task</div>
+              <div className="approval-header-actions">Actions</div>
+            </div>
+            <hr></hr>
+            {approvalTasks.length === 0 ? (
+              <div className="no-tasks">No Task for the Day</div>
+            ) : (
+              <ul className="todo">
+                {approvalTasks.map((task, index) => (
+                  <li key={index} className="task-item">
+                    <div className="task-info approval-task-item">
+                      {approvalEditIndex === index ? (
+                        <input
+                          type="text"
+                          value={approvalEditValue}
+                          className="inputEditTask"
+                          onChange={(e) => setApprovalEditValue(e.target.value)}
+                        />
+                      ) : (
+                        <span
+                          className="task-text"
+                        >
+                          {task.name}
+                        </span>
+                      )}
+                    </div>
+                    <div className="task-actions">
+                      <button className="save" onClick={(approvalEditIndex == -1) ? () => saveRightAway(index) : () => saveApprovalEdit(index)}>
+                        Save
+                      </button>
+                      {(approvalEditIndex !== index) && (
+                        <button
+                          className="edit"
+                          onClick={() => startApprovalEditing(index)}
+                        >
+                          Edit
+                        </button>
+                      )}
+                      <button
+                        className="delete"
+                        onClick={() => deleteApprovalTask(index)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button className="close-button" onClick={() => setShowApprovalModal(false)}>Close</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

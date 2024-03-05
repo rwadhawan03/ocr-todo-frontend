@@ -14,11 +14,79 @@
     font-family: 'Arial', sans-serif;
   }
 
+  .approval-header-title, .approval-header-actions {
+    display: inline-block;
+    color: #1f2937; 
+  }
+
+  .approval-header-title {
+    margin-left: 30px;
+  }
+
+  .approval-header-actions {
+    margin-right: 30px;
+  }
+
+  .approval-task-header {
+    color: #1f2937; 
+  }
+
+  .approval-task-item {   
+    color: #1f2937; 
+    margin-left: -20px
+  }
+
+  .close-button {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    /* Ensure the button style matches your app's theme */
+    background-color: #7c3aed; /* Purple background */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+
 .inputTask {
-    width: 80%;
+    width: 60%;
     margin-bottom: 3%;
     margin-top: 3%;
     font-size: medium;
+}
+
+/* Overlay styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* Ensure it's on top of other content */
+}
+
+/* Modal styles */
+.modal-content {
+  background: linear-gradient(to right, #c1a6ed, #bdd4e4);
+  padding: 20px;
+  border-radius: 5px;
+  border-color: #3730a3;
+  color: #1f2937;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  width: 80%;
+  max-width: 500px; /* Adjust based on your content */
+  z-index: 1001; /* Above the overlay */
+  position: relative;
+}
+
+.modal-content ul {
+  max-height: 300px; /* Or your preferred max height */
+  overflow-y: auto;
 }
 
 .taskTitle {
@@ -109,6 +177,7 @@
     color: #fff; /* Assuming white text for titles */
     border-radius: 4px;
     margin-bottom: 10px;
+    justify-content: space-between;
   }
   
   .header-checkbox, .header-title, .header-actions {
@@ -167,3 +236,14 @@
     flex-shrink: 0; /* Prevents the action buttons from shrinking */
   }
   
+  @keyframes blink {
+    0% { background-color: initial; }
+    50% { background-color: #e0aaff; } /* Light purple color */
+    100% { background-color: initial; }
+  }
+  
+  .blinking-button {
+    border: 2px solid;
+    border-color:#a5a0e9;
+    animation: blink 2s infinite; /* Adjust the timing as needed */
+  }

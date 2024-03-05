@@ -23,7 +23,8 @@ a {
   align-items: center;
   justify-content: space-around;
   height: 8vh;
-  background: rgb(99, 150, 201);
+  background: linear-gradient(to right, #5b1e9d, #3374a3);
+  /* background: rgb(99, 150, 201); */
 }
 .nav__brand {
   text-transform: uppercase;
