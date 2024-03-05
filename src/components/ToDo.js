@@ -10,7 +10,15 @@ import {
   doc,
 } from "firebase/firestore";
 
-function App() {
+function getDate() {
+  const today = new Date();
+  const month = today.getMonth() + 1;
+  const year = today.getFullYear();
+  const date = today.getDate();
+  return `${month}/${date}/${year}`;
+}
+
+function App({date}) {
   const [tasks, setTasks] = useState([]);
   const [editIndex, setEditIndex] = useState(-1);
   const [editValue, setEditValue] = useState("");
@@ -21,6 +29,7 @@ function App() {
   const [approvalEditIndex, setApprovalEditIndex] = useState(-1);
   const [approvalEditValue, setApprovalEditValue] = useState("");
 
+  // console.log(date);
 
   useEffect(() => {
     getFromDatabase();
@@ -28,17 +37,19 @@ function App() {
 
   const getFromDatabase = async () => {
     const querySnapshot = await getDocs(collection(db, "todoStorage"));
-    const allTasks = querySnapshot.docs.map(doc => {
+    let allTasks = querySnapshot.docs.map(doc => {
       const docData = doc.data();
       return {
         id: docData.id,
         name: docData.name, // Assuming 'task' key exists. Adjust if necessary.
         completed: docData.completed,
+        timestamp: docData.timestamp
       };
     });
   
     // Filter tasks for approval (IDs start with "python")
-    console.log(allTasks)
+    // console.log(getDate())
+    allTasks = allTasks.filter(task => task.timestamp === date);
     const filteredApprovalTasks = allTasks.filter(task => task.id.startsWith("python"));
     // Remove approval tasks from the main tasks list
     const filteredTasks = allTasks.filter(task => !task.id.startsWith("python"));
@@ -58,13 +69,14 @@ function App() {
       var uid = "id" + Math.random().toString(16).slice(2);
       const updatedTasks = [
         ...tasks,
-        { id: uid, name: newTask, completed: false },
+        { id: uid, name: newTask, completed: false, timestamp: date},
       ];
       setTasks(updatedTasks);
       await setDoc(doc(db, "todoStorage", uid.toString()), {
         id: uid,
         name: newTask,
         completed: false,
+        timestamp: date
       });
       setNewTask("");
       setInput("");
@@ -112,6 +124,7 @@ function App() {
       id: tasks[index].id,
       name: editValue,
       completed: tasks[index].completed,
+      timestamp: tasks[index].timestamp
     });
     setEditIndex(-1);
     setEditValue("");
@@ -141,7 +154,7 @@ function App() {
 
   const saveRightAway = async (index) => {
     // Assuming you want to update the task's name with approvalEditValue and then move it to the regular tasks
-    console.log(approvalTasks[index].name)
+    // console.log(approvalTasks[index].name)
     const taskToUpdate = { ...approvalTasks[index], name: approvalTasks[index].name };
   
     // Update the task in Firestore
@@ -166,15 +179,19 @@ function App() {
     const updatedTasks = tasks.filter((_, i) => i !== index);
     setTasks(updatedTasks);
     deleteDoc(doc(db, "todoStorage", tasks[index].id));
+    setEditIndex(-1);
+    setEditValue("");
   };
 
   const deleteApprovalTask = async (index) => {
     const taskToDelete = approvalTasks[index];
-    console.log(taskToDelete.id)
+    // console.log(taskToDelete.id)
     await deleteDoc(doc(db, "todoStorage", taskToDelete.id)); // Delete the task from Firestore
   
     const updatedApprovalTasks = approvalTasks.filter((_, i) => i !== index);
     setApprovalTasks(updatedApprovalTasks); // Update the local state
+    setEditIndex(-1);
+    setEditValue("");
   };
 
   const completeTask = async (index) => {
@@ -186,6 +203,7 @@ function App() {
       id: tasks[index].id,
       name: tasks[index].name,
       completed: !tasks[index].completed,
+      timestamp: tasks[index].timestamp
     });
   };
 
@@ -208,7 +226,7 @@ function App() {
             onChange={(e) => setNewTask(e.target.value)}
             placeholder="Add a new task"
           />
-          <button onClick={addTask}>Add Task</button>
+          <button className="approval-button" onClick={addTask}>Add Task</button>
           <button 
             onClick={() => setShowApprovalModal(true)} 
             className={`approval-button ${approvalTasks.length > 0 ? 'blinking-button' : ''}`}
@@ -294,7 +312,7 @@ function App() {
             </div>
             <hr></hr>
             {approvalTasks.length === 0 ? (
-              <div className="no-tasks">No Pending Tasks for the Day</div>
+              <div className="no-tasks-approvals">No Pending Tasks for the Day</div>
             ) : (
               <ul className="todo">
                 {approvalTasks.map((task, index) => (

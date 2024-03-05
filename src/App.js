@@ -5,6 +5,15 @@ import Home from "./components/Home";
 import ToDo from "./components/ToDo";
 import ScrollUp from "./ScrollUp";
 import "./App.css"
+import TaskCalendar from "./components/Calendar";
+
+function getDate() {
+  const today = new Date();
+  const month = today.getMonth() + 1;
+  const year = today.getFullYear();
+  const date = today.getDate();
+  return `${month}/${date}/${year}`;
+}
 
 function App() {
   return (
@@ -13,7 +22,8 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/todo" element={<ToDo />} />
+          <Route path="/taskcalendar" element={<TaskCalendar />} />
+          <Route path="/todo" element={<ToDo date={getDate()} />} />
         </Routes>
       </BrowserRouter>
       <ScrollUp />

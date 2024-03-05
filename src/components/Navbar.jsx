@@ -29,7 +29,12 @@ function Navbar() {
         </li> */}
         <li className="nav__item">
           <a href="/todo" className="nav__link">
-            To Do List
+            Daily Tasks
+          </a>
+        </li>
+        <li className="nav__item">
+          <a href="/taskcalendar" className="nav__link">
+            Task Calendar
           </a>
         </li>
       </ul>

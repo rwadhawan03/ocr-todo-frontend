@@ -1,0 +1,210 @@
+.app-container {
+    display: flex;
+    justify-content: center; /* Horizontally center the child */
+    align-items: center; /* Vertically center the child */
+    min-height: 80vh; /* At least full viewport height */
+    padding: 20px; /* To ensure some space is around the calendar container */
+  }
+  .calendar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(to right, #faf8fa, #f5f7f8); /* Gradient from purple to sky blue */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    border-radius: 12px; /* Rounded corners */
+    border: 2px solid #d0c2d3;
+    padding: 16px; /* Slightly reduced padding */
+    font-family: 'Arial', sans-serif; /* Use your preferred font */
+    color: #333; /* Text color */
+    margin: auto; /* Centering */
+    margin-top: 2vh;
+    max-width: 120vh; /* Reduced max-width */
+    max-height: 90vh; /* Reduced max-height */
+  }
+
+  .calendar-header {
+    margin-left: 8px;
+  }
+  
+  .calendar-header, .calendar-days {
+    width: 100%; /* Use the full width of the calendar container */
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* 7 days in a week */
+  }
+  
+  .calendar-day-header, .calendar-day, .calendar-day-past, .empty {
+    text-align: center;
+    font-weight: bold;
+    padding: 8px; /* Slightly reduced padding */
+    height: 8vh; /* Reduced height for each day */
+    border-radius: 8px; /* Adjusted border-radius */
+  }
+
+  .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* 7 days in a week */
+    gap: 5px;
+  }
+
+  .calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    /* Other styles */
+    background-color: #f0e3fe; /* Light grey background */
+    color: #49075d;
+    cursor: pointer;
+  }
+  
+  .task-content { /* This is the new wrapper */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  
+  .calendar-day:hover {
+    background-color: #d3aae6; /* Slightly darker grey on hover */
+    border: 2px solid rgb(210, 202, 219); /* Border appears on hover */
+  }
+  
+  /* Highlight the current day or selected day */
+  .calendar-day.selected, .calendar-day-today {
+    background-color: #8b67ca; /* Primary color for the selected day */
+    color: white; /* Text color for the selected day */
+    font-weight: bold;
+    border-radius: 10px;
+    transition: background-color 0.3s; /* Smooth background transition */
+  }
+
+  .calendar-day-today:hover {
+    background-color: #5e37a2; /* Slightly darker grey on hover */
+    border: 2px solid #724ab7
+  }
+  
+  /* Adjustments for current day highlight */
+  .calendar-day-today {
+    position: relative;
+  }
+
+  
+  /* Calendar title and navigation header */
+  .calendar-navigation {
+    width: 100%; /* Adjusted to match the calendar days and headers */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0; /* Reduced padding */
+    font-size: 18px; /* Slightly reduced font size */
+    margin-bottom: 4vh; /* Reduced bottom margin */
+  }
+
+/* Styles for days that are in the past */
+.calendar-day-past {
+    background-color: #e4d8e5; /* Typically a lighter color to indicate the day is in the past */
+    color: #c5a6ca; /* Usually a lighter text color to indicate the past day */
+    /* The rest of the styles are the same as .calendar-day */
+    padding: 15px;
+    border-radius: 10px; /* Consistent with other days */
+    height: 10vh;
+    cursor: default; /* Typically, past days are not clickable */
+  }
+  
+  /* Styles for empty days (days not part of the current month) */
+  .empty {
+    background-color: transparent; /* Or any color that indicates these are not active days */
+    color: transparent; /* Text color is transparent to hide numbers */
+    border: none; /* No border */
+    pointer-events: none; /* Disables interaction */
+    height: 10vh;
+  }
+  
+  /* Ensure that .calendar-day does not apply any styles that would override .calendar-day-past or .empty */
+  .calendar-day, .calendar-day-past, .empty {
+    /* Shared styles here */
+    padding: 15px;
+    border-radius: 10px; /* Adjust for rounded corners */
+    height: 10vh;
+  }
+  
+  .calendar-navigation button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #7c3aed; /* Use the primary color for arrows */
+  }
+  
+  .calendar-navigation button:hover {
+    color: #9b59b6; /* A slightly lighter purple */
+  }
+  
+  /* If you want to style specific days like weekends or holidays, add additional classes */
+  .calendar-day.weekend {
+    color: red; /* Color for weekend days */
+  }
+  
+  .calendar-day.holiday {
+    color: green; /* Color for holidays */
+  }
+  
+  .overlay {
+    position: fixed; /* Overlay takes up the whole screen */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Dark background */
+    display: flex;
+    justify-content: center; /* Center modal horizontally */
+    align-items: center; /* Center modal vertically */
+    z-index: 100; /* Ensure overlay is above other content */
+  }
+  
+  .modal {
+    background: linear-gradient(to right, #7c3aed, #76c8ff); /* Gradient from purple to sky blue */
+    padding-left: 10px;
+    padding-right: 15px;
+    padding-top: 15px;
+    padding-bottom: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 48%;
+    z-index: 101; /* Ensure modal is above the overlay */
+  }
+  
+  .close-todo {
+    display: block; /* Ensure the button is easily clickable */
+    margin: 20px auto; /* Center button within the modal */
+    padding: 10px 20px;
+    background-color: #f44336; /* Red background */
+    color: white; /* White text */
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  
+  .task-indicator {
+    margin-top: 4px; /* Adds some space between the day number and the indicator */
+    width: 10px; /* Example size */
+    height: 10px; /* Example size */
+    border-radius: 50%; /* Makes it circular */
+    background-color: #7c3aed; /* Example color */
+    display: flex; /* Ensures it's flex to align the '+' symbol */
+    align-items: center; /* Centers '+' vertically */
+    justify-content: center; /* Centers '+' horizontally */
+  }
+
+  .white-task-indicator {
+    margin-top: 4px; /* Adds some space between the day number and the indicator */
+    width: 10px; /* Example size */
+    height: 10px; /* Example size */
+    border-radius: 50%; /* Makes it circular */
+    background-color: #ffffff; /* Example color */
+    display: flex; /* Ensures it's flex to align the '+' symbol */
+    align-items: center; /* Centers '+' vertically */
+    justify-content: center; /* Centers '+' horizontally */
+  }
