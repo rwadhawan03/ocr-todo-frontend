@@ -228,7 +228,7 @@ function App() {
             <div className="header-title">Task</div>
             <div className="header-actions">Actions</div>
           </div>
-          <hr></hr>
+          <hr style={{ color: "black" }}></hr>
           {tasks.length === 0 ? (
             <div className="no-tasks">No Task for the Day</div>
           ) : (
@@ -294,7 +294,7 @@ function App() {
             </div>
             <hr></hr>
             {approvalTasks.length === 0 ? (
-              <div className="no-tasks">No Task for the Day</div>
+              <div className="no-tasks">No Pending Tasks for the Day</div>
             ) : (
               <ul className="todo">
                 {approvalTasks.map((task, index) => (
@@ -338,6 +338,7 @@ function App() {
                 ))}
               </ul>
             )}
+            <br></br>
             <button className="close-button" onClick={() => setShowApprovalModal(false)}>Close</button>
           </div>
         </div>
