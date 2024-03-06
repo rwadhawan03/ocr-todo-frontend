@@ -14,6 +14,11 @@
     font-family: 'Arial', sans-serif;
   }
 
+  .approval-button {
+    color: #1f2937; 
+    background-color: white;
+  }
+
   .approval-header-title, .approval-header-actions {
     display: inline-block;
     color: #1f2937; 

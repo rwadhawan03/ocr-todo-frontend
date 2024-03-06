@@ -6,6 +6,7 @@ import ToDo from "./components/ToDo";
 import ScrollUp from "./ScrollUp";
 import "./App.css"
 import TaskCalendar from "./components/Calendar";
+import { UserProvider } from './UserContext'; // Adjust the import path as necessary
 
 function getDate() {
   const today = new Date();
@@ -15,18 +16,22 @@ function getDate() {
   return `${month}/${date}/${year}`;
 }
 
+
 function App() {
+
   return (
     <div>
-      <Navbar />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/taskcalendar" element={<TaskCalendar />} />
-          <Route path="/todo" element={<ToDo date={getDate()} />} />
-        </Routes>
-      </BrowserRouter>
-      <ScrollUp />
+      <UserProvider>
+        <Navbar />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/taskcalendar" element={<TaskCalendar />} />
+            <Route path="/todo" element={<ToDo date={getDate()} />} />
+          </Routes>
+        </BrowserRouter>
+        <ScrollUp />
+      </UserProvider>
     </div>
   );
 }

@@ -80,3 +80,62 @@ a {
 .toggle .line3 {
   transform: rotate(45deg) translate(-4px, -5px);
 }
+
+.auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 2px; /* Adjust the space between the logout button and the username */
+}
+
+.username {
+  color: white; /* Adjust the color to fit your design */
+  margin: 0; /* Remove margin to align with the button */
+  padding-left: 0%;
+}
+
+.signin-container {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip {
+  width: 130px;
+  background-color: rgb(137, 76, 184);
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  border: 2px solid rgb(135, 95, 200);
+  padding: 10px 2px;
+  position: absolute;
+  z-index: 1;
+  top: 150%; /* Position it below the button */
+  left: 55%;
+  transform: translateX(-50%); /* Center it horizontally */
+  opacity: 1; /* Make it visible by default */
+  transition: background-color 0.3s; /* Smooth background transition */
+
+}
+
+.tooltip:hover {
+  background-color: rgb(155, 112, 223);
+  cursor: pointer;
+}
+
+.tooltip::after {
+  content: "";
+  position: absolute;
+  top: -25px; /* Position it just above the tooltip */
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 12px;
+  border-style: solid;
+  border-color: transparent transparent rgb(140, 94, 213) transparent; /* Bottom border is the same color as the tooltip */
+  z-index: 1;
+}
+

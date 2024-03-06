@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./todo/ToDo.css";
 import taskIcon from "../img/194-256.webp";
+import { useUser } from '../UserContext.js'; // Adjust the import path as necessary
 import { db } from "../firebase";
 import {
   collection,
@@ -28,15 +29,17 @@ function App({date}) {
   const [approvalTasks, setApprovalTasks] = useState([]);
   const [approvalEditIndex, setApprovalEditIndex] = useState(-1);
   const [approvalEditValue, setApprovalEditValue] = useState("");
+  const { user, setUser } = useUser();
 
   // console.log(date);
 
   useEffect(() => {
     getFromDatabase();
-  }, []);
+  }, [user]);
 
   const getFromDatabase = async () => {
-    const querySnapshot = await getDocs(collection(db, "todoStorage"));
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    const querySnapshot = await getDocs(collection(db, queryUrl));
     let allTasks = querySnapshot.docs.map(doc => {
       const docData = doc.data();
       return {
@@ -67,12 +70,15 @@ function App({date}) {
   const addTask = async () => {
     if (newTask.trim() !== "") {
       var uid = "id" + Math.random().toString(16).slice(2);
+      var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+
+      console.log(queryUrl)
       const updatedTasks = [
         ...tasks,
         { id: uid, name: newTask, completed: false, timestamp: date},
       ];
       setTasks(updatedTasks);
-      await setDoc(doc(db, "todoStorage", uid.toString()), {
+      await setDoc(doc(db, queryUrl, uid.toString()), {
         id: uid,
         name: newTask,
         completed: false,
@@ -87,10 +93,11 @@ function App({date}) {
     // Check if all tasks are completed
     const areAllCompleted =
       tasks.length > 0 && tasks.every((task) => task.completed);
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
 
     // Toggle all tasks to the opposite completion state and update them in Firestore
     const tasksPromises = tasks.map(async (task) => {
-      const taskRef = doc(db, "todoStorage", task.id); // Correct reference to the document
+      const taskRef = doc(db, queryUrl, task.id); // Correct reference to the document
       await setDoc(
         taskRef,
         { ...task, completed: !areAllCompleted },
@@ -116,11 +123,13 @@ function App({date}) {
   };
 
   const saveEdit = async (index) => {
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+
     const updatedTasks = tasks.map((task, i) =>
       i === index ? { ...task, name: editValue } : task
     );
     setTasks(updatedTasks);
-    await setDoc(doc(db, "todoStorage", tasks[index].id), {
+    await setDoc(doc(db, queryUrl, tasks[index].id), {
       id: tasks[index].id,
       name: editValue,
       completed: tasks[index].completed,
@@ -135,10 +144,12 @@ function App({date}) {
     const taskToUpdate = { ...approvalTasks[index], name: approvalEditValue };
   
     // Update the task in Firestore
-    await deleteDoc(doc(db, "todoStorage", taskToUpdate.id));
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+
+    await deleteDoc(doc(db, queryUrl, taskToUpdate.id));
     const modifiedId = taskToUpdate.id.replace("python", "");
     taskToUpdate.id = modifiedId;
-    await setDoc(doc(db, "todoStorage", modifiedId), taskToUpdate);
+    await setDoc(doc(db, queryUrl, modifiedId), taskToUpdate);
   
     // Remove the task from the local approvalTasks state
     const filteredApprovalTasks = approvalTasks.filter((_, i) => i !== index);
@@ -157,11 +168,12 @@ function App({date}) {
     // console.log(approvalTasks[index].name)
     const taskToUpdate = { ...approvalTasks[index], name: approvalTasks[index].name };
   
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
     // Update the task in Firestore
-    await deleteDoc(doc(db, "todoStorage", taskToUpdate.id));
+    await deleteDoc(doc(db, queryUrl, taskToUpdate.id));
     const modifiedId = taskToUpdate.id.replace("python", "");
     taskToUpdate.id = modifiedId;
-    await setDoc(doc(db, "todoStorage", modifiedId), taskToUpdate);
+    await setDoc(doc(db, queryUrl, modifiedId), taskToUpdate);
   
     // Remove the task from the local approvalTasks state
     const filteredApprovalTasks = approvalTasks.filter((_, i) => i !== index);
@@ -176,17 +188,19 @@ function App({date}) {
   };
 
   const deleteTask = (index) => {
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
     const updatedTasks = tasks.filter((_, i) => i !== index);
     setTasks(updatedTasks);
-    deleteDoc(doc(db, "todoStorage", tasks[index].id));
+    deleteDoc(doc(db, queryUrl, tasks[index].id));
     setEditIndex(-1);
     setEditValue("");
   };
 
   const deleteApprovalTask = async (index) => {
     const taskToDelete = approvalTasks[index];
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
     // console.log(taskToDelete.id)
-    await deleteDoc(doc(db, "todoStorage", taskToDelete.id)); // Delete the task from Firestore
+    await deleteDoc(doc(db, queryUrl, taskToDelete.id)); // Delete the task from Firestore
   
     const updatedApprovalTasks = approvalTasks.filter((_, i) => i !== index);
     setApprovalTasks(updatedApprovalTasks); // Update the local state
@@ -195,11 +209,12 @@ function App({date}) {
   };
 
   const completeTask = async (index) => {
+    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
     const updatedTasks = tasks.map((task, i) =>
       i === index ? { ...task, completed: !task.completed } : task
     );
     setTasks(updatedTasks);
-    await setDoc(doc(db, "todoStorage", tasks[index].id), {
+    await setDoc(doc(db, queryUrl, tasks[index].id), {
       id: tasks[index].id,
       name: tasks[index].name,
       completed: !tasks[index].completed,
@@ -226,8 +241,9 @@ function App({date}) {
             onChange={(e) => setNewTask(e.target.value)}
             placeholder="Add a new task"
           />
-          <button className="approval-button" onClick={addTask}>Add Task</button>
+          <button disabled={user===null} className="approval-button" onClick={addTask}>Add Task</button>
           <button 
+            disabled={user===null} 
             onClick={() => setShowApprovalModal(true)} 
             className={`approval-button ${approvalTasks.length > 0 ? 'blinking-button' : ''}`}
           >

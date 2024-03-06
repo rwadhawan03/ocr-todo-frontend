@@ -1,7 +1,8 @@
-import { useState, useEffect, React} from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import "./calendar/Calendar.css";
 import ToDo from "./ToDo.js"
 import { db } from "../firebase";
+import { useUser } from '../UserContext.js'; // Adjust the import path as necessary
 import {
   collection,
   getDocs,
@@ -27,16 +28,20 @@ function Calendar() {
   const [showToDo, setShowToDo] = useState(false); // State to control visibility
   const [selectedDate, setSelectedDate] = useState(null); // State for the selected date
   const [allTasks, setAllTasks] = useState([]);
+  const { user, setUser } = useUser();
+
 
   useEffect(() => {
     const fetchTasks = async () => {
-      const querySnapshot = await getDocs(collection(db, "todoStorage"));
+      var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+      const querySnapshot = await getDocs(collection(db, queryUrl));
       let tasks = querySnapshot.docs.map(doc => doc.data().timestamp.split('T')[0]); // Assuming timestamps are ISO strings
       tasks = [...new Set(tasks)];
       setAllTasks(tasks);
     };
     fetchTasks();
-  }, [currentMonth, currentYear]);
+    // console.log(user)
+  }, [currentMonth, currentYear, user]);
 
   const handleDayClick = (day) => {
     const selectedDate = new Date(currentYear, currentMonth, day).toLocaleDateString();
@@ -46,6 +51,7 @@ function Calendar() {
 
   const closeToDo = () => {
     setShowToDo(false); // Hide ToDo component and show calendar
+    window.location.reload();
   };
 
   // Navigate to the previous month
@@ -83,7 +89,7 @@ function Calendar() {
       let days = emptySlots;
       for (let day = 1; day <= daysInMonth; day++) {
         days.push(
-            <button key={day} onClick={() => handleDayClick(day)} className={((currentYear > today.getFullYear()) ? ("calendar-day") : ((currentYear < today.getFullYear()) ? ("calendar-day-past") : (currentMonth < today.getMonth()) ? ("calendar-day-past") : ((day < currentDate && currentYear == today.getFullYear() && currentMonth == today.getMonth()) ? ("calendar-day-past") : ((day == currentDate && currentMonth == today.getMonth() && currentYear == today.getFullYear()) ? ("calendar-day-today") : ("calendar-day")))))}>
+            <button disabled={user===null} key={day} onClick={() => handleDayClick(day)} className={((currentYear > today.getFullYear()) ? ("calendar-day") : ((currentYear < today.getFullYear()) ? ("calendar-day-past") : (currentMonth < today.getMonth()) ? ("calendar-day-past") : ((day < currentDate && currentYear == today.getFullYear() && currentMonth == today.getMonth()) ? ("calendar-day-past") : ((day == currentDate && currentMonth == today.getMonth() && currentYear == today.getFullYear()) ? ("calendar-day-today") : ("calendar-day")))))}>
                 <div className="task-content">
                     <span className="day-number">{day}</span>
                     {allTasks.includes(renderDate(day, currentMonth+1, currentYear)) && <span className={(day == currentDate && currentMonth == today.getMonth() && currentYear == today.getFullYear()) ? ("white-task-indicator") : ("task-indicator")}> </span>}
