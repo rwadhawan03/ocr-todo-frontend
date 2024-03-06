@@ -33,14 +33,14 @@ function Calendar() {
 
   useEffect(() => {
     const fetchTasks = async () => {
-      var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+      var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
       const querySnapshot = await getDocs(collection(db, queryUrl));
       let tasks = querySnapshot.docs.map(doc => doc.data().timestamp.split('T')[0]); // Assuming timestamps are ISO strings
       tasks = [...new Set(tasks)];
       setAllTasks(tasks);
     };
     fetchTasks();
-    // console.log(user)
+    console.log(user)
   }, [currentMonth, currentYear, user]);
 
   const handleDayClick = (day) => {

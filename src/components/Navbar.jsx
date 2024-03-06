@@ -8,11 +8,11 @@ function Navbar() {
   const [icon, setIcon] = useState("nav__toggler");
   const { user, setUser } = useUser();
   const [showTooltip, setShowTooltip] = useState(true); // State to control tooltip visibility
+  const [showProfile, setShowProfile] = useState(false);
 
 
   const logGoogleUser = async () => {
     const response = await signInWithGooglePopup();
-    // console.log(response)
     // console.log(user)
     window.location.reload();
     setUser(response);
@@ -27,6 +27,10 @@ function Navbar() {
   const logOut = () => {
     setUser(null)
     window.location.reload();
+  }
+
+  const profileDetails = () => {
+    setShowProfile(!showProfile);
   }
 
   const navToggle = () => {
@@ -78,7 +82,19 @@ function Navbar() {
           ) : (
             <div className="user-info">
               <button onClick={() => { logOut(); setShowTooltip(true); }}>Sign Out</button>
-              <h4 className="username">{user.user.displayName}</h4>
+                <img className="profilePic" src={user.user.photoURL} alt="profilePic" onClick={profileDetails}/>
+                {showProfile && (
+                <div className="profiletip" onClick={toggleTooltip}>
+                  <br></br>
+                  <img className="profilePicBox" src={user.user.photoURL} alt="profilePic"/>
+                  <br></br>
+                  <span style={{ color: 'rgb(82, 63, 112)', fontSize: '14px' }}>{user.user.email}</span>
+                  <br></br>
+                  <br></br>
+                  <span style={{ fontSize: '20px' }}>Hi, <b>{user.user.displayName}</b>!</span>
+                  <div className="profiletip-arrow"></div> {/* Adjusted class name for clarity */}
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -38,7 +38,7 @@ function App({date}) {
   }, [user]);
 
   const getFromDatabase = async () => {
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
     const querySnapshot = await getDocs(collection(db, queryUrl));
     let allTasks = querySnapshot.docs.map(doc => {
       const docData = doc.data();
@@ -70,9 +70,9 @@ function App({date}) {
   const addTask = async () => {
     if (newTask.trim() !== "") {
       var uid = "id" + Math.random().toString(16).slice(2);
-      var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+      var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
 
-      console.log(queryUrl)
+      // console.log(queryUrl)
       const updatedTasks = [
         ...tasks,
         { id: uid, name: newTask, completed: false, timestamp: date},
@@ -93,7 +93,7 @@ function App({date}) {
     // Check if all tasks are completed
     const areAllCompleted =
       tasks.length > 0 && tasks.every((task) => task.completed);
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
 
     // Toggle all tasks to the opposite completion state and update them in Firestore
     const tasksPromises = tasks.map(async (task) => {
@@ -123,7 +123,7 @@ function App({date}) {
   };
 
   const saveEdit = async (index) => {
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
 
     const updatedTasks = tasks.map((task, i) =>
       i === index ? { ...task, name: editValue } : task
@@ -144,7 +144,7 @@ function App({date}) {
     const taskToUpdate = { ...approvalTasks[index], name: approvalEditValue };
   
     // Update the task in Firestore
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
 
     await deleteDoc(doc(db, queryUrl, taskToUpdate.id));
     const modifiedId = taskToUpdate.id.replace("python", "");
@@ -168,7 +168,7 @@ function App({date}) {
     // console.log(approvalTasks[index].name)
     const taskToUpdate = { ...approvalTasks[index], name: approvalTasks[index].name };
   
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
     // Update the task in Firestore
     await deleteDoc(doc(db, queryUrl, taskToUpdate.id));
     const modifiedId = taskToUpdate.id.replace("python", "");
@@ -188,7 +188,7 @@ function App({date}) {
   };
 
   const deleteTask = (index) => {
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
     const updatedTasks = tasks.filter((_, i) => i !== index);
     setTasks(updatedTasks);
     deleteDoc(doc(db, queryUrl, tasks[index].id));
@@ -198,7 +198,7 @@ function App({date}) {
 
   const deleteApprovalTask = async (index) => {
     const taskToDelete = approvalTasks[index];
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
     // console.log(taskToDelete.id)
     await deleteDoc(doc(db, queryUrl, taskToDelete.id)); // Delete the task from Firestore
   
@@ -209,7 +209,7 @@ function App({date}) {
   };
 
   const completeTask = async (index) => {
-    var queryUrl = "todoStorage/" + (user.user.email).toString() + "/tasks"
+    var queryUrl = "todoStorage/" + (user.user.uid).toString() + "/tasks"
     const updatedTasks = tasks.map((task, i) =>
       i === index ? { ...task, completed: !task.completed } : task
     );

@@ -30,6 +30,29 @@ a {
   text-transform: uppercase;
 }
 
+.profilePic {
+  width: 22%; 
+  height: 22%; 
+  margin-left: 15px; 
+  border: 0px solid; 
+  border-radius: 40px;
+}
+
+.profilePicBox {
+  width: 22%; 
+  height: 22%; 
+  border: 0px solid; 
+  border-radius: 40px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.profilePic:hover {
+  filter: brightness(0.75);
+  cursor: pointer;
+}
+
 .nav__menu {
   display: flex;
   align-items: center;
@@ -136,6 +159,37 @@ a {
   border-width: 12px;
   border-style: solid;
   border-color: transparent transparent rgb(140, 94, 213) transparent; /* Bottom border is the same color as the tooltip */
+  z-index: 1;
+}
+
+.profiletip {
+  align-items: center;
+  width: 300px;
+  background-color: rgb(255, 255, 255);
+  color: rgb(58, 16, 126);
+  text-align: center;
+  border-radius: 6px;
+  border: 3px solid rgb(58, 16, 126);
+  padding: 10px 2px;
+  position: absolute;
+  z-index: 1;
+  top: 10%; /* Position it below the button */
+  left:80%;
+  transform: translateX(-50%); /* Center it horizontally */
+  opacity: 1; /* Make it visible by default */
+  transition: background-color 0.3s; /* Smooth background transition */
+
+}
+
+.profiletip::after {
+  content: "";
+  position: absolute;
+  top: -25px; /* Position it just above the tooltip */
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 12px;
+  border-style: solid;
+  border-color: transparent transparent rgb(58, 16, 126) transparent; /* Bottom border is the same color as the tooltip */
   z-index: 1;
 }
 
