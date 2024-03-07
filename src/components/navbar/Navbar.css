@@ -207,3 +207,7 @@ a {
   transition: background-color 0.5s ease; /* Transition for background-color over 0.5 seconds */
 }
 
+.signbutton:hover {
+  background-color: #c9b3ea; /* New background color on hover */
+}
+
