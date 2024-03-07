@@ -30,6 +30,7 @@ function App({date}) {
   const [approvalEditIndex, setApprovalEditIndex] = useState(-1);
   const [approvalEditValue, setApprovalEditValue] = useState("");
   const { user, setUser } = useUser();
+  const [ oldTask, setOldTask] = useState("");
 
   // console.log(date);
 
@@ -137,6 +138,11 @@ function App({date}) {
     });
     setEditIndex(-1);
     setEditValue("");
+  };
+
+  const cancelEdit = async (index) => {
+    setEditIndex(-1);
+    setEditValue(oldTask);
   };
 
   const saveApprovalEdit = async (index) => {
@@ -294,9 +300,14 @@ function App({date}) {
                   </div>
                   <div className="task-actions">
                     {editIndex === index ? (
-                      <button className="save" onClick={() => saveEdit(index)}>
-                        Save
-                      </button>
+                      <div>
+                        <button className="save" onClick={() => saveEdit(index)}>
+                          Save
+                        </button>
+                        <button className="save" onClick={() => cancelEdit(index)}>
+                          Cancel
+                        </button>
+                      </div>
                     ) : (
                       <button
                         className="edit"
