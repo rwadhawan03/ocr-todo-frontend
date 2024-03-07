@@ -31,8 +31,8 @@ a {
 }
 
 .profilePic {
-  width: 22%; 
-  height: 22%; 
+  width: 5.5vh; 
+  height: 5.5vh; 
   margin-left: 15px; 
   border: 0px solid; 
   border-radius: 40px;
@@ -174,7 +174,7 @@ a {
   position: absolute;
   z-index: 1;
   top: 10%; /* Position it below the button */
-  left:80%;
+  left:81.20%;
   transform: translateX(-50%); /* Center it horizontally */
   opacity: 1; /* Make it visible by default */
   transition: background-color 0.3s; /* Smooth background transition */
@@ -191,5 +191,19 @@ a {
   border-style: solid;
   border-color: transparent transparent rgb(58, 16, 126) transparent; /* Bottom border is the same color as the tooltip */
   z-index: 1;
+}
+
+.signbutton {
+  padding: 8px 16px;
+  background-color: #f4e6ff;
+  color: rgb(102, 47, 145);
+  font-weight: 600;
+  text-decoration: none; /* Removes underline from link */
+  border: 2px solid;
+  border-radius: 8px;
+  border-color: rgb(102, 47, 145);
+  cursor: pointer;
+  display: inline-block; /* Allows applying padding and dimensions */
+  transition: background-color 0.5s ease; /* Transition for background-color over 0.5 seconds */
 }
 

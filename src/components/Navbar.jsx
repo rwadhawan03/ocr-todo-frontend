@@ -71,7 +71,7 @@ function Navbar() {
         <div className="auth-container">
           {!user ? (
             <div className="signin-container">
-              <button onClick={logGoogleUser}>Sign In</button>
+              <button className="signbutton" onClick={logGoogleUser}>Sign In</button>
               {showTooltip && (
                 <div className="tooltip" onClick={toggleTooltip}>
                   Sign in to access your tasks
@@ -81,8 +81,7 @@ function Navbar() {
             </div>
           ) : (
             <div className="user-info">
-              <button onClick={() => { logOut(); setShowTooltip(true); }}>Sign Out</button>
-                <img className="profilePic" src={user.user.photoURL} alt="profilePic" onClick={profileDetails}/>
+              <img className="profilePic" src={user.user.photoURL} alt="profilePic" onClick={profileDetails}/>
                 {showProfile && (
                 <div className="profiletip" onClick={toggleTooltip}>
                   <br></br>
@@ -92,6 +91,12 @@ function Navbar() {
                   <br></br>
                   <br></br>
                   <span style={{ fontSize: '20px' }}>Hi, <b>{user.user.displayName}</b>!</span>
+                  <br></br>
+                  <br></br>
+                  <br></br>
+                  <button className="signbutton" onClick={() => { logOut(); setShowTooltip(true); }}>Sign Out</button>
+                  <br></br>
+                  <br></br>
                   <div className="profiletip-arrow"></div> {/* Adjusted class name for clarity */}
                 </div>
               )}
