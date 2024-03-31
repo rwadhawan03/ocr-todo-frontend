@@ -100,6 +100,59 @@
     padding: 3%;
 }
 
+.logoAI {
+  width: 3.75vh; 
+  height: 3.375vh; 
+}
+
+@keyframes logo-blink {
+  0% { background-color: initial; }
+  50% { background-color: #f2d1fe; } /* Light purple color */
+  100% { background-color: initial; }
+}
+
+.logoAIcontainer {
+  border: 1px solid; 
+  border-color: #480864;
+  background-color: #aad0e9;
+  border-radius: 50%;
+  margin-right: 10px;
+  animation: logo-blink 2s infinite; /* Adjust the timing as needed */
+  position: relative;
+}
+
+.speechBox {
+  position: absolute;
+  bottom: calc(100% + 10px); /* Adjust the distance from the logoAIcontainer */
+  left: 50%;
+  transform: translateX(-50%);
+  color: #a050bc;
+  font-size: small;
+  text-align: center;
+  background-color: #f4e1fb;
+  padding: 8px;
+  border: 1px solid #a050bc;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  width: 500%;
+}
+
+.speechBox::after {
+  content: '';
+  position: absolute;
+  top: 100%; /* Position the triangle above the speech box */
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: #a050bc transparent transparent transparent; /* Adjust to make the triangle face upward */
+}
+
+.logoAIcontainer:hover {
+  cursor: pointer;
+}
+
   ul.todo {
     list-style: none;
     padding: 0;
@@ -119,6 +172,10 @@
   .completed {
     text-decoration: line-through;
     color: #9ca3af; /* Grey color for completed tasks */
+  }
+
+  .modal-input {
+    font-size: xx-large;
   }
   
   button {
