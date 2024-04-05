@@ -1,0 +1,15 @@
+.custom-textfield-container {
+    max-height: 200px; /* Set max height to limit the size of the container */
+    overflow-y: auto; /* Add vertical scrollbar */
+    overflow-x: hidden; /* Hide horizontal scrollbar */
+    padding-right: 10px; /* Add some padding to the right to accommodate the scrollbar */
+}
+
+.custom-textfield-container::-webkit-scrollbar {
+    width: 10px; /* Set width of scrollbar */
+}
+
+.custom-textfield-container::-webkit-scrollbar-thumb {
+    background-color: #888; /* Color of the scrollbar thumb */
+    border-radius: 5px; /* Rounded corners of the scrollbar thumb */
+}
