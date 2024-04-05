@@ -68,7 +68,7 @@ function App({date}) {
     setShowEmailModal(true);
     setLoading(true); // Activate loading screen  
     try {
-      const response = await fetch(`http://10.0.0.42:5000/generate?prompt=${tasks[index].name}`);
+      const response = await fetch(`http://10.0.0.178:5000/generate?prompt=${tasks[index].name}`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -207,7 +207,7 @@ function App({date}) {
     // console.log(curBodyVal);
     // console.log(user.user.displayName);
     try {
-      const response = await fetch(`http://10.0.0.42:5000/sendEmail?recipient=${curRecipientVal}&recipient_name=${curRecipientNameVal}&subject=${curSubjectVal}&body=${curBodyVal}`);
+      const response = await fetch(`http://10.0.0.178:5000/sendEmail?recipient=${curRecipientVal}&recipient_name=${curRecipientNameVal}&subject=${curSubjectVal}&body=${curBodyVal}`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
