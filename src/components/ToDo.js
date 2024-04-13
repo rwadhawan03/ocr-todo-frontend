@@ -42,6 +42,8 @@ function App({date}) {
   const [bodyValue, setBodyValue] = useState(""); 
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [invalidEmail, setInvalidEmail] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [errorSending, setErrorSending] = useState(false);
   const [invalidSubject, setInvalidSubject] = useState(false);
   const [invalidBody, setInvalidBody] = useState(false);
   const [errorEmail, setErrorEmail] = useState(0);
@@ -51,8 +53,6 @@ function App({date}) {
   const refRecipient = React.createRef();
   const refSubject = React.createRef();
   const refBody = React.createRef();
-  const controller = new AbortController();
-  const signal = controller.signal;
 
   useEffect(() => {
     // createAIemail();
@@ -87,7 +87,6 @@ function App({date}) {
 
   const abortFetching = () => {
     console.log('Now aborting');
-    controller.abort();
     closeEmailModal();
   }
 
@@ -214,12 +213,19 @@ function App({date}) {
       const data = await response.json();
       console.log(data); // Adjusted based on the actual response structure
       //ADD SUCCESS MESSAGE
-    } catch (error) {
-      setEmailData({"body": "null", "subject": "cors", "prompt": "policy"})
-      console.error('Failed to create AI email:', error);
-    } finally {
+      const timer = setTimeout(() => {
+        setEmailSent(true);
+      }, 5000);
+      setEmailSent(false);
       closeEmailModal();
-    }
+    } catch (error) {
+      // setEmailData({"body": "null", "subject": "cors", "prompt": "policy"})
+      // console.error('Failed to create AI email:', error);
+      const timer = setTimeout(() => {
+        setErrorSending(true);
+      }, 5000);
+      setErrorSending(false);
+    } 
   };
 
   const isValidEmail = (email) => {
@@ -572,6 +578,18 @@ function App({date}) {
               </center>
             ) : ((
               <div>
+                {emailSent && (
+                  <div className="error-message" style={{ top: `45px` }}>
+                    <span>Success: Email has been sent!</span>
+                    <span className="close-btn" onClick={() => setEmailSent(false)}>x</span>
+                  </div>
+                )}
+                {errorSending && (
+                  <div className="error-message" style={{ top: `45px` }}>
+                    <span>Error: Email could not be sent</span>
+                    <span className="close-btn" onClick={() => setErrorSending(false)}>x</span>
+                  </div>
+                )}
                 {(invalidEmail || invalidSubject || invalidBody) && (
                     <div>
                       {invalidEmail && (

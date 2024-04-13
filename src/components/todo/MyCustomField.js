@@ -28,7 +28,7 @@ const MyCustomField = forwardRef((props, ref) => {
           className="modal-input"
           size="medium"
           multiline
-          inputProps={{ style: { fontSize: 18, padding: 2, lineHeight: 1.25, maxHeight: 'calc(8 * 1.25em)', overflowY: 'auto' } }}
+          inputProps={{ style: { fontSize: 18, padding: 2, lineHeight: 1.25, overflowY: 'auto' } }}
           style={{ marginBottom: '10px', overflowY: 'hidden' }}
         />
       </div>

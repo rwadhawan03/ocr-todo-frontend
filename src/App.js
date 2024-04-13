@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import ToDo from "./components/ToDo";
+import TrainingZone from "./components/TrainingZone";
 import ScrollUp from "./ScrollUp";
 import "./App.css"
 import TaskCalendar from "./components/Calendar";
@@ -26,6 +27,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/training-zone" element={<TrainingZone />} />
             <Route path="/taskcalendar" element={<TaskCalendar />} />
             <Route path="/todo" element={<ToDo date={getDate()} />} />
           </Routes>

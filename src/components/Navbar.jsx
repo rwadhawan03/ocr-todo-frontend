@@ -59,6 +59,11 @@ function Navbar() {
           </a>
         </li> */}
         <li className="nav__item">
+          <a href="/training-zone" className="nav__link">
+            Training Zone
+          </a>
+        </li>
+        <li className="nav__item">
           <a href="/todo" className="nav__link">
             Daily Tasks
           </a>

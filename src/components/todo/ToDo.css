@@ -67,6 +67,21 @@
     justify-content: space-between; /* Align items to the right */
     z-index: 9999; /* Set a high z-index to ensure it's displayed on top */
   }
+
+  .success-message {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #4ffb5a;
+    opacity: 75%;
+    color: white;
+    padding: 8px;
+    border-radius: 4px;
+    width: 90%;
+    display: flex;
+    justify-content: space-between; /* Align items to the right */
+    z-index: 9999; /* Set a high z-index to ensure it's displayed on top */
+  }
   
   .close-btn {
     cursor: pointer;
