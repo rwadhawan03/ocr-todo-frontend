@@ -125,7 +125,7 @@
 
 .modal-content ul {
   max-height: 300px; /* Or your preferred max height */
-  overflow-y: auto;
+  /* overflow-y: auto; */
 }
 
 .taskTitle {
@@ -168,7 +168,7 @@
   border: 1px solid #a050bc;
   border-radius: 5px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 999;
+  z-index: 9999;
   width: 500%;
 }
 
@@ -191,7 +191,7 @@
     list-style: none;
     padding: 0;
     max-height: calc(60vh - 200px); /* Adjust the 200px based on other elements' total height */
-    overflow-y: auto; /* Enables vertical scrolling */
+    overflow-y: auto;
   }
   
   li.todoitems {
